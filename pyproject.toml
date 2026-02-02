@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sub-hunt"
+version = "0.1.0"
+description = "A modern CLI tool to find and download subtitles."
+readme = "README.md"
+authors = [
+    { name = "Gabriel Mello", email = "gabriel.henriqueomello@gmail.com" }
+]
+requires-python = ">=3.8"
+dependencies = [
+    "typer[all]",
+    "rich",
+    "requests",
+    "guessit",
+    "python-dotenv"
+]
+
+[project.scripts]
+sub-hunt = "sub_hunt.main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sub_hunt"]
