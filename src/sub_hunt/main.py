@@ -88,7 +88,7 @@ def download_subtitle(file_id: int, save_path: str) -> bool:
         return False
 
 @app.command()
-def main(path: str, lang: str = typer.Option("en,pt-br", help="Comma-separated languages")):
+def main(path: str, lang: str = typer.Option("pt-br", help="Comma-separated languages")):
     """ Search and download subtitles for the given video file. """
     if not API_KEY:
         console.print("[bold red]Error:[/bold red] OPENSUBTITLES_API_KEY not found in .env file.")
@@ -114,11 +114,13 @@ def main(path: str, lang: str = typer.Option("en,pt-br", help="Comma-separated l
     season = int(info['season']) if info.get('season') else None
     episode = int(info['episode']) if info.get('episode') else None
     year = int(info['year']) if info.get('year') else None
+    release_group = str(info.get('release_group', '')) if info.get('release_group') else None
     
     if title: table.add_row("Title", title)
     if year: table.add_row("Year", str(year))
     if season: table.add_row("Season", str(season))
     if episode: table.add_row("Episode", str(episode))
+    if release_group: table.add_row("Release Group", release_group)
     console.print(table)
     console.print("")
 
@@ -159,24 +161,58 @@ def main(path: str, lang: str = typer.Option("en,pt-br", help="Comma-separated l
     
     found_subs = []
     
+    # Get detected release group
+    detected_release = info.get('release_group', '')
+    if detected_release:
+        detected_release = str(detected_release).lower()
+    
+    best_matches = []
+
     for idx, sub in enumerate(results['data'][:10], 1):
         attr = sub['attributes']
         file_id = attr['files'][0]['file_id']
+        sub_release_name = attr['release'].lower()
         
-        match_badge = "⭐ EXACT" if search_method == "hash" else attr['release']
+        # Determine match badge
+        is_match = False
+        if search_method == "hash":
+            match_badge = "⭐ EXACT (Hash)"
+            is_match = True
+        elif detected_release and detected_release in sub_release_name:
+            match_badge = f"✅ MATCH ({info.get('release_group')})"
+            is_match = True
+        else:
+            match_badge = attr['release']
         
-        found_subs.append({
+        sub_data = {
             "id": sub['id'],
             "file_id": file_id,
-            "lang": attr['language']
-        })
+            "lang": attr['language'],
+            "release": attr['release']
+        }
         
+        found_subs.append(sub_data)
+        if is_match:
+            best_matches.append(idx - 1) # Store index of match
+            
         sub_table.add_row(str(idx), attr['language'], match_badge, str(attr['download_count']))
-        
+    
     console.print(sub_table)
 
     # 5. Download Selection
-    choice = Prompt.ask("\n[bold yellow]Select a number to download[/bold yellow] (or 'q' to quit)", default="1")
+    default_choice = "1"
+    
+    # If we have matches, suggest the first one strongly
+    if best_matches:
+        best_idx = best_matches[0]
+        console.print(f"\n[bold green]Recommended:[/bold green] #{best_idx + 1} matches your release group/hash.")
+        default_choice = str(best_idx + 1)
+
+    choice = Prompt.ask(
+        f"\n[bold yellow]Select a number to download[/bold yellow] (default {default_choice})", 
+        default=default_choice
+    )
+    
     if choice.lower() == 'q': raise typer.Exit()
         
     try:

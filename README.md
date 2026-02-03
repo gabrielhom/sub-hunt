@@ -49,9 +49,9 @@ sub-hunt "The.Matrix.1999.1080p.mkv"
 ```
 
 **Options:**
-- `--lang`: Specify languages (comma-separated). Default: `en,pt-br`.
+- `--lang`: Specify languages (comma-separated). Default: `pt-br`.
   ```bash
-  sub-hunt video.mkv --lang es,fr
+  sub-hunt video.mkv --lang en,pt-br
   ```
 
 ## 🏗️ Tech Stack
