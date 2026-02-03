@@ -24,6 +24,7 @@ def search_subtitles(
     moviehash: Optional[str] = None, 
     season: Optional[int] = None, 
     episode: Optional[int] = None, 
+    year: Optional[int] = None,
     languages: str = "en,pt-br"
 ) -> Optional[dict[str, Any]]:
     """
@@ -50,6 +51,7 @@ def search_subtitles(
         params["query"] = query
         if season: params["season_number"] = season
         if episode: params["episode_number"] = episode
+        if year: params["year"] = year
     
     try:
         response = requests.get(f"{BASE_URL}/subtitles", headers=headers, params=params)
@@ -111,8 +113,10 @@ def main(path: str, lang: str = typer.Option("en,pt-br", help="Comma-separated l
     title = str(info.get('title', '')) if info.get('title') else None
     season = int(info['season']) if info.get('season') else None
     episode = int(info['episode']) if info.get('episode') else None
+    year = int(info['year']) if info.get('year') else None
     
     if title: table.add_row("Title", title)
+    if year: table.add_row("Year", str(year))
     if season: table.add_row("Season", str(season))
     if episode: table.add_row("Episode", str(episode))
     console.print(table)
@@ -132,13 +136,15 @@ def main(path: str, lang: str = typer.Option("en,pt-br", help="Comma-separated l
             if results and results.get('total_count', 0) > 0:
                 search_method = "hash"
                 console.print("[bold green]✨ Perfect Match found by Hash![/bold green]")
+            else:
+                console.print("[yellow]No exact hash match found. Falling back to name search...[/yellow]")
 
     # 3. Fallback to Query Search
     if not results or results.get('total_count', 0) == 0:
         search_query = title or filename
         with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True) as progress:
             progress.add_task(description=f"Searching by name '{search_query}'...", total=None)
-            results = search_subtitles(query=search_query, season=season, episode=episode, languages=lang)
+            results = search_subtitles(query=search_query, season=season, episode=episode, year=year, languages=lang)
 
     if not results or not results.get('data'):
         console.print("[yellow]No subtitles found.[/yellow]")
