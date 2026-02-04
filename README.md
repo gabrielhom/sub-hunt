@@ -1,8 +1,8 @@
 # Sub-Hunt 🎬
 
-A modern CLI tool to automatically find and download subtitles for your movies and TV shows.
+A modern CLI **and GUI** tool to automatically find and download subtitles for your movies and TV shows.
 
-Built with Python 🐍, featuring a beautiful terminal interface powered by **Rich** and intelligent file detection with **GuessIt**.
+Built with Python 🐍, featuring a beautiful terminal interface powered by **Rich**, intelligent file detection with **GuessIt**, and a desktop UI powered by **Toga**.
 
 ![Demo](https://via.placeholder.com/800x400?text=SubHunt+Demo+Screenshot)
 
@@ -11,8 +11,8 @@ Built with Python 🐍, featuring a beautiful terminal interface powered by **Ri
 - 🔍 **Smart Search**: Automatically detects movie/series title, season, and episode from filename.
 - 🌍 **Multi-Language**: Supports multiple languages (default: English, Portuguese-BR).
 - 🚀 **Fast Download**: Direct integration with OpenSubtitles API.
-- 🎨 **Beautiful UI**: Colorful terminal output, tables, and progress bars.
-- 📦 **Easy Install**: Install as a global command-line tool.
+- 🎨 **Beautiful UI**: Colorful terminal output, tables, and progress bars (CLI) + desktop app (GUI).
+- 📦 **Easy Install**: Install as a global command-line tool or run the GUI.
 
 ## 🛠️ Installation
 
@@ -30,7 +30,7 @@ Built with Python 🐍, featuring a beautiful terminal interface powered by **Ri
 
 3.  **Install dependencies:**
     ```bash
-    pip install -e .
+    pip install -r requirements.txt
     ```
 
 4.  **Configuration:**
@@ -42,10 +42,14 @@ Built with Python 🐍, featuring a beautiful terminal interface powered by **Ri
 
 ## 🚀 Usage
 
-Simply run `sub-hunt` followed by the path to your video file:
-
+**CLI:**
 ```bash
 sub-hunt "The.Matrix.1999.1080p.mkv"
+```
+
+**GUI:**
+```bash
+python -m src.sub_hunt.gui
 ```
 
 **Options:**
@@ -60,6 +64,7 @@ sub-hunt "The.Matrix.1999.1080p.mkv"
 - **[Rich](https://rich.readthedocs.io/)**: For beautiful terminal output.
 - **[GuessIt](https://guessit.readthedocs.io/)**: For extracting video metadata from filenames.
 - **[Requests](https://docs.python-requests.org/)**: For API interaction.
+- **[Toga](https://toga.readthedocs.io/)**: For the desktop GUI.
 
 ## 📝 License
 

@@ -3,3 +3,4 @@ rich
 requests
 guessit
 python-dotenv
+toga
